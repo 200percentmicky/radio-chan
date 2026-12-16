@@ -1,45 +1,10 @@
-import asyncio
-import logging
 import discord
 import lava_lyra
 
+from .checks import slash_only
 from redbot.core import commands, app_commands
 
-log = logging.getLogger('red.radio-chan.audio');
-
-class RadioChan(commands.Cog):
-    def __init__(self, bot):
-        self.bot = bot
-        self.node: lava_lyra.Node | None = None
-
-    async def start_nodes(self) -> None:
-        await self.bot.wait_until_red_ready()
-
-        log.info("Connecting node...")
-        try:
-            self.node = await lava_lyra.NodePool.create_node(
-                bot=self.bot,
-                host="127.0.0.1",
-                port=3000,
-                password="youshallnotpass",
-                identifier="MAIN",
-            )
-            log.info("Node is ready.")
-        except lava_lyra.NodeCreationError as e:
-            log.error(f"Cannot connect to node: {e}")
-
-    async def cog_load(self) -> None:
-        await self.start_nodes()
-
-    async def cog_unload(self):
-        await self.node.disconnect()
-
-    def slash_only():
-        async def predicate(ctx: commands.Context) -> bool:
-            return ctx.interaction is not None
-
-        return commands.check(predicate)
-
+class PlayerMixin:
     async def join_voice(self, ctx: commands.Context, channel: discord.VoiceChannel) -> discord.VoiceProtocol:
         return await channel.connect(cls=lava_lyra.Player)
 
@@ -72,6 +37,9 @@ class RadioChan(commands.Cog):
     @audio.command(name="play", description="Plays a track from a URL or a search phrase.")
     @app_commands.describe(search="The track to search for.")
     async def audio_play(self, ctx: commands.Context, *, search: str) -> None:
+        if not ctx.author.voice:
+            return await ctx.send(":warning: You're not in a voice channel.")
+
         if not ctx.voice_client:
             try:
                 await ctx.invoke(self.join)
