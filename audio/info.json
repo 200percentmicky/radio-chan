@@ -1,0 +1,16 @@
+{
+  "author": "200percentmicky",
+  "description": "The main audio cog of Radio-chan.",
+  "install_msg": "🎶 **Radio-chan is now installed.**\nPlease make sure you do the following before loading Radio-chan:\n- Make sure you have a valid Lavalink v4 or Nodelink v3 server running.\n- Unload Red's Audio cog as it will cause conflicts.\n- This cog is not compatible with Lavalink v3. This also includes Red's internal Lavalink server.\n\nEnjoy using Radio-chan!",
+  "short": "The main audio cog of Radio-chan.",
+  "tags": [
+    "audio",
+    "music",
+    "radio",
+    "lavalink",
+    "nodelink"
+  ],
+  "requirements": [
+    "lava-lyra"
+  ]
+}

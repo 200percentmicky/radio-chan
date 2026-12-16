@@ -1,0 +1,6 @@
+{
+  "author": "200percentmicky",
+  "description": "An audio cog alternative that supports Lavalink v4 and Nodelink v3.",
+  "install_msg": "🎶 **Radio-chan is now available on your bot.**\nTo install Radio-chan, simply install the cog by running `[p]cog install radio-chan audio`. After installing, please follow the prerequisites indicated on the install message before loading the cog for the first time.",
+  "short": "An audio cog for Red, also a robot girl or some shit..."
+}
