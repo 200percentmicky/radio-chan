@@ -5,6 +5,7 @@ import logging
 import lava_lyra
 
 from redbot.core import commands
+from redbot.core.errors import CogLoadError
 from .audio import PlayerMixin
 
 if TYPE_CHECKING:
@@ -35,8 +36,17 @@ class RadioChan(PlayerMixin, commands.Cog):
                 identifier="MAIN",
             )
             log.info("Node is ready.")
-        except lava_lyra.NodeCreationError as e:
+        except lava_lyra.NodeNotAvailable as e:
             log.error(f"Cannot connect to node: {e}")
+            raise CogLoadError(
+                "\n\n:warning: **Audio server not found.**\n "
+                "Make sure you have a Lavalink or Nodelink server "
+                "running before you load this cog. Please read the "
+                "instructions below on setting up either a Lavalink "
+                "server or a Nodelink server.\n "
+                "- **[Setup Lavalink](https://lavalink.dev/getting-started)**\n "
+                "- **[Setup Nodelink](https://nodelink.js.org/docs#lets-get-you-running)**"
+            )
 
     async def cog_load(self) -> None:
         await self.start_nodes()
