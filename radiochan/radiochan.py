@@ -7,6 +7,7 @@ import lava_lyra
 from redbot.core import commands
 from redbot.core.errors import CogLoadError
 from .audio import PlayerMixin
+from .checks import NoActivePlayer, NotInVc
 
 if TYPE_CHECKING:
     from redbot.core.bot import Red
@@ -58,5 +59,9 @@ class RadioChan(PlayerMixin, commands.Cog):
         _error = getattr(error, "original", error)
 
         match _error:
+            case NoActivePlayer():
+                await ctx.send(":warning: Nothing is currently playing right now.")
+            case NotInVc():
+                await ctx.send(":warning: You're not in a voice channel.")
             case _:
                 await self.bot.on_command_error(ctx, error, unhandled_by_cog=True)
