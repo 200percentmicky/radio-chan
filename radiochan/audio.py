@@ -132,7 +132,7 @@ class PlayerMixin:
         """Stops the active player."""
         await ctx.invoke(self.audio_stop)
 
-    @commands.command(name="volume")
+    @commands.command(name="volume", aliases=['vol'])
     @user_in_vc()
     @active_player()
     async def volume(self: RadioChan, ctx: commands.Context, *, value: int = None) -> None:
