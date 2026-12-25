@@ -21,8 +21,8 @@ class RadioChan(PlayerMixin, commands.Cog):
     
     An alternative to Red's audio cog with support for Lavalink v4 and Nodelink v3.
 
-    :warning: **Work in progress**
-    This cog is a work in progress and is no where near production ready. Expect for there to be a lot of bugs.
+    > :warning: **Work in progress**
+    > This cog is a work in progress and is no where near production ready. Expect for there to be a lot of bugs.
     """
     def __init__(self, bot: Red):
         self.bot = bot

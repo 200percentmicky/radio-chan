@@ -99,17 +99,15 @@ class PlayerMixin:
             500: "🔈💢",
             1000: "🔈😂👌"
         }
-        volume_icon = int(math.ceil(volume / 50) * 50)
 
-        # Either the math doesn't math right when rounding to 50 because math is math, or I'm retarded.
-        if volume > 150 or volume < 500:
+        if volume > 150 and volume < 500:
             volume_icon = 150
-
-        if volume > 500 or volume <= 999:
+        elif volume > 500 and volume < 1000:
             volume_icon = 500
-
-        if volume == 1000:
+        elif volume == 1000:
             volume_icon = 1000
+        else:
+            volume_icon = int(math.ceil(volume / 50) * 50)
 
         if value is None:
             return await ctx.send(f"{volume_icon_list[volume_icon]} Current volume is `{volume}`.")
