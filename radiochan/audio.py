@@ -8,7 +8,8 @@ import discord
 import lava_lyra
 import math
 
-from .checks import slash_only, active_player, user_in_vc
+from .checks import slash_only
+from .errors import active_player, user_in_vc
 from redbot.core import commands, app_commands
 
 class PlayerMixin:
@@ -24,8 +25,9 @@ class PlayerMixin:
         pass
 
     @audio.command(name="join", description="Connects to a voice channel.")
-    @user_in_vc()
     async def audio_join(self: RadioChan, ctx: commands.Context) -> None:
+        await user_in_vc(ctx)
+
         channel = ctx.author.voice.channel
         perms = channel.permissions_for(ctx.guild.me)
 
@@ -41,8 +43,9 @@ class PlayerMixin:
 
     @audio.command(name="play", description="Plays a track from a URL or a search phrase.")
     @app_commands.describe(search="The track to search for.")
-    @user_in_vc()
     async def audio_play(self: RadioChan, ctx: commands.Context, *, search: str) -> None:
+        await user_in_vc(ctx)
+
         if not ctx.voice_client:
             try:
                 await ctx.invoke(self.join)
@@ -67,9 +70,10 @@ class PlayerMixin:
         return await ctx.send(f"🎶 Added **{results[0].title}** to the queue at position `{results[0].position + 1}`")
 
     @audio.command(name="stop", description="Stops the active player.")
-    @user_in_vc()
-    @active_player()
     async def audio_stop(self: RadioChan, ctx: commands.Context) -> None:
+        await user_in_vc(ctx)
+        await active_player(ctx)
+
         player = self.node.get_player(ctx.guild.id)
 
         await player.stop()
@@ -79,9 +83,10 @@ class PlayerMixin:
 
     @audio.command(name="volume", description="Change or view the player's volume.")
     @app_commands.describe(value="The number to set the volume to.")
-    @user_in_vc()
-    @active_player()
     async def audio_volume(self: RadioChan, ctx: commands.Context, *, value: app_commands.Range[int, 1, 1000] = None) -> None:
+        await user_in_vc(ctx)
+        await active_player(ctx)
+    
         player = self.node.get_player(ctx.guild.id)
         volume = player.volume
 
@@ -117,27 +122,21 @@ class PlayerMixin:
 
     # Ain't no way in hell I'm making people type "[p]audio play".
     @commands.command(name='join', aliases=['connect'])
-    @user_in_vc()
     async def join(self: RadioChan, ctx: commands.Context) -> None:
         """Connects to a voice channel."""
         await ctx.invoke(self.audio_join)
 
     @commands.command(name='play', aliases=['p'])
-    @user_in_vc()
     async def play(self: RadioChan, ctx: commands.Context, *, search: str) -> None:
         """Plays a track from a URL or a search phrase."""
         await ctx.invoke(self.audio_play, search=search)
 
     @commands.command(name='stop')
-    @user_in_vc()
-    @active_player()
     async def stop(self: RadioChan, ctx: commands.Context) -> None:
         """Stops the active player."""
         await ctx.invoke(self.audio_stop)
 
     @commands.command(name="volume", aliases=['vol'])
-    @user_in_vc()
-    @active_player()
     async def volume(self: RadioChan, ctx: commands.Context, *, value: int = None) -> None:
         """Change or view the player's volume."""
         await ctx.invoke(self.audio_volume, value=value)

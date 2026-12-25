@@ -8,7 +8,7 @@ import lava_lyra
 from redbot.core import commands
 from redbot.core.errors import CogLoadError
 from .audio import PlayerMixin
-from .checks import NoActivePlayer, NotInVc
+from .errors import NoActivePlayer, NotInVc
 
 if TYPE_CHECKING:
     from redbot.core.bot import Red
