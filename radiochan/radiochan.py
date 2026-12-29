@@ -7,7 +7,7 @@ import lava_lyra
 
 from redbot.core import commands
 from redbot.core.errors import CogLoadError
-from .audio import PlayerMixin
+from .audio import AudioMixin
 from .errors import NoActivePlayer, NotInVc
 
 if TYPE_CHECKING:
@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 log = logging.getLogger('red.radiochan');
 
-class RadioChan(PlayerMixin, commands.Cog):
+class RadioChan(AudioMixin, commands.Cog):
     """
     Radio-chan
     

@@ -12,7 +12,11 @@ from .checks import slash_only
 from .errors import active_player, user_in_vc
 from redbot.core import commands, app_commands
 
-class PlayerMixin:
+class AudioMixin:
+    """
+    This class mixin handles all of Radio-chan's main audio commands.
+    """
+
     async def join_voice(self: RadioChan, ctx: commands.Context, channel: discord.VoiceChannel) -> discord.VoiceProtocol:
         return await channel.connect(cls=lava_lyra.Player)
 
