@@ -60,8 +60,13 @@ class AudioMixin:
 
         try:
             results = await player.get_tracks(query=search)
-        except (lava_lyra.TrackLoadError, KeyError):
-            return await ctx.reply(f":warning: No results found or the URL is not supported.", mention_author=False)
+        except (lava_lyra.TrackLoadError, lava_lyra.LyraException) as e:
+            return await ctx.reply(f":x: An error occured while searching for tracks: `{e}`", mention_author=False)
+        except:
+            results = None
+
+        if not results:
+            return await ctx.send(f":warning: No results found for `{search}` or the URL is not supported.")
 
         try:
             if isinstance(results, lava_lyra.Playlist):
