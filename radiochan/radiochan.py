@@ -5,7 +5,7 @@ import asyncio
 import logging
 import lava_lyra
 
-from redbot.core import commands
+from redbot.core import commands, Config
 from redbot.core.errors import CogLoadError
 from .audio import AudioMixin
 from .errors import NoActivePlayer, NotInVc
@@ -28,6 +28,27 @@ class RadioChan(AudioMixin, commands.Cog):
         self.bot = bot
         self.node: lava_lyra.Node | None = None
         self.start_task: asyncio.Task | None = None
+        self.config: Config = Config.get_conf(self, identifier=4972626118, force_registration=True)
+        default_guild = {
+            "allow_filters": True,
+            "allow_links": True,
+            "default_volume": 100,
+            "dj": None,
+            "dj_mode": False,
+            "explicit_tracks": True,
+            "nsfw_websites": False,
+            "leave_on_empty": True,
+            "leave_on_finish": True,
+            "leave_on_stop": True,
+            "max_time": 0,
+            "max_queue_limit": 0,
+            "max_volume": 1000,
+            "now_playing_alert": True,
+            "text_channel": None,
+            "vc_status": True,
+            "voice_channel": None
+        }
+        self.config.register_guild(**default_guild)
 
     async def start_nodes(self) -> None:
         await self.bot.wait_until_red_ready()
