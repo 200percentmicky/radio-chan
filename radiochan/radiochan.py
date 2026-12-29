@@ -32,7 +32,6 @@ class RadioChan(AudioMixin, commands.Cog):
     async def start_nodes(self) -> None:
         await self.bot.wait_until_red_ready()
 
-        log.info("Connecting to audio server...")
         try:
             self.node = await lava_lyra.NodePool.create_node(
                 bot=self.bot,
@@ -40,18 +39,19 @@ class RadioChan(AudioMixin, commands.Cog):
                 port=3000,
                 password="youshallnotpass",
                 identifier="MAIN",
+                logger=log,
+                search=True
             )
             log.info("Connected to the audio server and the node is ready.")
         except lava_lyra.NodeNotAvailable as e:
-            log.error(f"Cannot connect to node: {e}")
-            raise CogLoadError(
-                "\n\n:warning: **Audio server not found.**\n "
-                "Make sure you have a Lavalink or Nodelink server "
-                "running before you load this cog. Please read the "
-                "instructions below on setting up either a Lavalink "
-                "server or a Nodelink server.\n "
-                "- **[Setup Lavalink](https://lavalink.dev/getting-started)**\n "
-                "- **[Setup Nodelink](https://nodelink.js.org/docs#lets-get-you-running)**"
+            await self.bot.send_to_owners(
+                "\n\n:warning: **No valid audio server was found.**\n"
+                "For Radio-chan to work properly, make sure that you have either "
+                "Lavalink or NodeLink running and configured correctly. Please "
+                "read the instructions below on how to set them up.\n\n"
+                "- **Set up Lavalink:** <https://lavalink.dev/getting-started>\n"
+                "- **Set up NodeLink:** <https://nodelink.js.org/docs#lets-get-you-running>\n\n"
+                f"Additional details for nerds: `{e}`"
             )
 
     async def cog_load(self) -> None:
