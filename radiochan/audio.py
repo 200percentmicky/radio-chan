@@ -50,33 +50,34 @@ class AudioMixin:
     async def audio_play(self: RadioChan, ctx: commands.Context, *, search: str) -> None:
         await user_in_vc(ctx)
 
-        if not ctx.voice_client:
+        async with ctx.typing():
+            if not ctx.voice_client:
+                try:
+                    await ctx.invoke(self.join)
+                except:
+                    return
+
+            player: lava_lyra.Player | discord.VoiceProtocol = ctx.voice_client
+
             try:
-                await ctx.invoke(self.join)
+                results = await player.get_tracks(query=search)
+            except (lava_lyra.TrackLoadError, lava_lyra.LyraException) as e:
+                return await ctx.reply(f":x: An error occured while searching for tracks: `{e}`", mention_author=False)
             except:
-                return
+                results = None
 
-        player: lava_lyra.Player | discord.VoiceProtocol = ctx.voice_client
+            if not results:
+                return await ctx.send(f":warning: No results found for `{search}` or the URL is not supported.")
 
-        try:
-            results = await player.get_tracks(query=search)
-        except (lava_lyra.TrackLoadError, lava_lyra.LyraException) as e:
-            return await ctx.reply(f":x: An error occured while searching for tracks: `{e}`", mention_author=False)
-        except:
-            results = None
+            try:
+                if isinstance(results, lava_lyra.Playlist):
+                    await player.play(track=results.tracks[0])
+                else:
+                    await player.play(track=results[0])
+            except (lava_lyra.TrackLoadError, lava_lyra.LyraException) as e:
+                return await ctx.send(f":x: An error occured while loading the track: `{e}`")
 
-        if not results:
-            return await ctx.send(f":warning: No results found for `{search}` or the URL is not supported.")
-
-        try:
-            if isinstance(results, lava_lyra.Playlist):
-                await player.play(track=results.tracks[0])
-            else:
-                await player.play(track=results[0])
-        except (lava_lyra.TrackLoadError, lava_lyra.LyraException) as e:
-            return await ctx.send(f":x: An error occured while loading the track: `{e}`")
-
-        return await ctx.send(f"🎶 Added **{results[0].title}** to the queue at position `{results[0].position + 1}`")
+            return await ctx.send(f"🎶 Added **{results[0].title}** to the queue at position `{results[0].position + 1}`")
 
     @audio.command(name="stop", description="Stops the active player.")
     async def audio_stop(self: RadioChan, ctx: commands.Context) -> None:
