@@ -7,6 +7,7 @@ if TYPE_CHECKING:
 import discord
 import lava_lyra
 import math
+from datetime import datetime
 
 from .checks import slash_only
 from .errors import active_player, user_in_vc
@@ -19,6 +20,17 @@ class AudioMixin:
 
     async def join_voice(self: RadioChan, ctx: commands.Context, channel: discord.VoiceChannel) -> discord.VoiceProtocol:
         return await channel.connect(cls=lava_lyra.Player)
+
+    @staticmethod
+    def to_milliseconds(time: str) -> int:
+        time_split = time.split(":")
+        timestamp = datetime.strptime(time, "%H:%M:%S" if len(time_split) == 3 else "%M:%S")
+
+        hour = timestamp.hour * 3600
+        minute = timestamp.minute * 60
+        second = timestamp.second
+
+        return int((hour + minute + second) * 1000)
 
     @commands.hybrid_group(name="audio", invoke_without_command=True, hidden=True)
     @slash_only()
@@ -78,6 +90,25 @@ class AudioMixin:
                 return await ctx.send(f":x: An error occured while loading the track: `{e}`")
 
             return await ctx.send(f"🎶 Added **{results[0].title}** to the queue at position `{results[0].position + 1}`")
+
+    @audio.command(name="seek", description="Seeks to a specific timestamp of the current track.")
+    @app_commands.describe(time="The timestamp to seek to. Must be formatted as HH:MM:SS or MM:SS.")
+    async def audio_seek(self: RadioChan, ctx: commands.Context, *, time: str) -> None:
+        await user_in_vc(ctx)
+        await active_player(ctx)
+
+        player = self.node.get_player(ctx.guild.id)
+
+        try:
+            _time = self.to_milliseconds(time)
+        except ValueError:
+            return await ctx.send(":warning: The timestamp must be formatted as **HH:MM:SS** or **MM:SS**.")
+
+        try:
+            await ctx.send(f":fast_forward: Seeking to `{time}`...")
+            await player.seek(position=_time)
+        except lava_lyra.TrackInvalidPosition:
+            return await ctx.send(":warning: The timestamp must be between `0:00` and the track length.")
 
     @audio.command(name="stop", description="Stops the active player.")
     async def audio_stop(self: RadioChan, ctx: commands.Context) -> None:
@@ -148,3 +179,8 @@ class AudioMixin:
     async def volume(self: RadioChan, ctx: commands.Context, *, value: int = None) -> None:
         """Change or view the player's volume."""
         await ctx.invoke(self.audio_volume, value=value)
+
+    @commands.command(name="seek")
+    async def seek(self: RadioChan, ctx: commands.Context, *, time: str) -> None:
+        """Seek to a specific timestamp of the current track."""
+        await ctx.invoke(self.audio_seek, time=time)
