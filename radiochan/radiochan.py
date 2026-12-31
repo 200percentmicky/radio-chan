@@ -8,7 +8,7 @@ import lava_lyra
 from redbot.core import commands, Config
 from redbot.core.errors import CogLoadError
 from .audio import AudioMixin
-from .errors import NoActivePlayer, NotInVc
+from .errors import LiveBroadcastNotAllowed, NoActivePlayer, NotInVc
 
 if TYPE_CHECKING:
     from redbot.core.bot import Red
@@ -88,6 +88,8 @@ class RadioChan(AudioMixin, commands.Cog):
         _error = getattr(error, "original", error)
 
         match _error:
+            case LiveBroadcastNotAllowed():
+                await ctx.send(":x: This command cannot be used during live broadcasts.")
             case NoActivePlayer():
                 await ctx.send(":warning: Nothing is currently playing right now.")
             case NotInVc():

@@ -10,7 +10,7 @@ import math
 from datetime import datetime
 
 from .checks import slash_only
-from .errors import active_player, user_in_vc
+from .errors import active_player, user_in_vc, live_broadcast_not_allowed
 from redbot.core import commands, app_commands
 
 class AudioMixin:
@@ -96,6 +96,7 @@ class AudioMixin:
     async def audio_seek(self: RadioChan, ctx: commands.Context, *, time: str) -> None:
         await user_in_vc(ctx)
         await active_player(ctx)
+        await live_broadcast_not_allowed(ctx)
 
         player = self.node.get_player(ctx.guild.id)
 
@@ -132,6 +133,7 @@ class AudioMixin:
     async def audio_volume(self: RadioChan, ctx: commands.Context, *, value: app_commands.Range[int, 1, 1000] = None) -> None:
         await user_in_vc(ctx)
         await active_player(ctx)
+        await live_broadcast_not_allowed(ctx)
     
         player = self.node.get_player(ctx.guild.id)
         volume = player.volume
