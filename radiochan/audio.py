@@ -104,7 +104,7 @@ class AudioMixin:
         except ValueError:
             return await ctx.send(":warning: The timestamp must be formatted as **HH:MM:SS** or **MM:SS**.")
 
-        if player.position < _time:
+        if player.position > _time:
             seek_emoji = "⏪"
         else:
             seek_emoji = "⏩"
