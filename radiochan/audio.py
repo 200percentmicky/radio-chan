@@ -104,8 +104,15 @@ class AudioMixin:
         except ValueError:
             return await ctx.send(":warning: The timestamp must be formatted as **HH:MM:SS** or **MM:SS**.")
 
+        _track: lava_lyra.Track = player.current
+
+        if _track.timestamp < _time:
+            seek_emoji = "⏪"
+        else:
+            seek_emoji = "⏩"
+
         try:
-            await ctx.send(f":fast_forward: Seeking to `{time}`...")
+            await ctx.send(f"{seek_emoji} Seeking to `{time}`...")
             await player.seek(position=_time)
         except lava_lyra.TrackInvalidPosition:
             return await ctx.send(":warning: The timestamp must be between `0:00` and the track length.")
