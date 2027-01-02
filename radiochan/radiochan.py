@@ -79,7 +79,10 @@ class RadioChan(AudioMixin, commands.Cog):
         self.start_task = asyncio.create_task(self.start_nodes())
 
     async def cog_unload(self):
-        await self.node.disconnect()
+        try:
+            await self.node.disconnect()
+        except:
+            pass
 
         if self.start_task and not self.start_task.done():
             await self.start_task.cancel()
